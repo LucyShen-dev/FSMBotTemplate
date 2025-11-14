@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import frc.robot.systems.ExampleFSMSystem;
 import frc.robot.systems.FSMSystem;
 import frc.robot.systems.PlaceholderFSMSystem;
+import frc.robot.systems.SirenSystem;
 import frc.robot.motors.MotorManager;
 import frc.robot.systems.AutoHandlerSystem;
 import frc.robot.systems.AutoHandlerSystem.AutoPath;
@@ -22,9 +23,8 @@ public class Robot extends TimedRobot {
 	private TeleopInput input;
 
 	// Systems
-	private FSMSystem<?> subSystem1;
-	private ExampleFSMSystem subSystem2;
-	private ExampleFSMSystem subSystem3;
+	private ExampleFSMSystem subSystem1;
+	private SirenSystem subSystem2;
 
 	private AutoHandlerSystem autoHandler;
 
@@ -38,8 +38,7 @@ public class Robot extends TimedRobot {
 		input = new TeleopInput();
 
 		// Instantiate all systems here
-		subSystem2 = new ExampleFSMSystem();
-		subSystem3 = new ExampleFSMSystem();
+		subSystem2 = new SirenSystem();
 
 		// you can swap out FSM systems if neccesary
 		// this may be needed if you want different behavior in sim
@@ -47,10 +46,10 @@ public class Robot extends TimedRobot {
 		if (HardwareMap.isExampleFSMEnabled()) {
 			subSystem1 = new ExampleFSMSystem();
 		} else {
-			subSystem1 = new PlaceholderFSMSystem();
+			subSystem1 = new ExampleFSMSystem();
 		}
 
-		autoHandler = new AutoHandlerSystem((ExampleFSMSystem) subSystem1, subSystem2, subSystem3);
+		autoHandler = new AutoHandlerSystem(subSystem1, subSystem2);
 	}
 
 	@Override
@@ -72,14 +71,12 @@ public class Robot extends TimedRobot {
 		System.out.println("-------- Teleop Init --------");
 		subSystem1.reset();
 		subSystem2.reset();
-		subSystem3.reset();
 	}
 
 	@Override
 	public void teleopPeriodic() {
 		subSystem1.update(input);
 		subSystem2.update(input);
-		subSystem3.update(input);
 
 		// logs motor values
 		MotorManager.update();
